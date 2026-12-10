@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Play Free Sudoku online - solve web sudoku puzzles</title>
+<meta name="description" content="Sudoku is one of the most popular puzzle games of all time. Play free Sudoku online in your browser: easy, medium, hard and expert levels, notes mode, hints and unlimited puzzles. No download required.">
+<link rel="canonical" href="https://sudoku.com/">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Play Free Sudoku online - solve web sudoku puzzles">
+<meta property="og:description" content="Sudoku is one of the most popular puzzle games of all time. Fill a 9x9 grid so that each row, column and 3x3 section contain all digits from 1 to 9.">
+<meta property="og:url" content="https://sudoku.com/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#175cd3">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23175cd3'/%3E%3Cg fill='none' stroke='white' stroke-width='1.6'%3E%3Cpath d='M10.67 4v24M21.33 4v24M4 10.67h24M4 21.33h24'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="#" aria-label="Sudoku.com home">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26" focusable="false">
+          <rect x="1" y="1" width="30" height="30" rx="6" fill="currentColor"></rect>
+          <g fill="none" stroke="#fff" stroke-width="1.6">
+            <path d="M10.67 3v26M21.33 3v26M3 10.67h26M3 21.33h26"></path>
+          </g>
+        </svg>
+      </span>
+      <span class="logo-text">sudoku<span class="logo-tld">.com</span></span>
+    </a>
+
+    <nav class="main-nav" aria-label="Main navigation">
+      <button class="nav-item is-active" type="button" id="navPlay">Sudoku</button>
+      <a class="nav-item" href="#daily" id="navDaily">Daily Sudoku</a>
+      <a class="nav-item" href="#how-to-play">How to play</a>
+      <a class="nav-item" href="#tips">Tips</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="icon-btn" type="button" id="btnStats" aria-label="Statistics">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path>
+        </svg>
+      </button>
+      <button class="btn btn-primary btn-sm" type="button" id="btnHeaderNew">New game</button>
+      <button class="icon-btn burger" type="button" id="btnBurger" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M3 6h18M3 12h18M3 18h18"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ GAME ============ -->
+  <section class="game-section" data-view="play" aria-label="Sudoku puzzle">
+    <div class="game-shell">
+
+      <!-- top toolbar -->
+      <div class="game-toolbar">
+        <div class="toolbar-left">
+          <label class="sr-only" for="difficulty-select">Difficulty</label>
+          <select class="difficulty-select" id="difficulty-select">
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+            <option value="expert">Expert</option>
+            <option value="master">Master</option>
+            <option value="extreme">Extreme</option>
+          </select>
+          <span class="level-badge">Level <b id="level-num">1</b></span>
+          <span class="daily-badge" id="daily-badge" hidden>
+            <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 4h8v5a4 4 0 0 1-8 0z"></path><path d="M8 5H5.5a2.5 2.5 0 0 0 0 5H8"></path><path d="M16 5h2.5a2.5 2.5 0 0 1 0 5H16"></path><path d="M12 13v3M9 20h6M10 20l.5-4h3l.5 4"></path>
+            </svg>
+            Daily <b id="daily-badge-date">&middot;</b>
+          </span>
+        </div>
+
+        <div class="toolbar-right">
+          <div class="stat" id="stat-mistakes">
+            <span class="stat-label">Mistakes</span>
+            <span class="stat-value"><b id="mistakes-count">0</b>/3</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Time</span>
+            <span class="stat-value" id="timer">00:00</span>
+          </div>
+          <button class="icon-btn" type="button" id="btn-pause" aria-label="Pause game">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor">
+              <rect x="6" y="5" width="4" height="14" rx="1"></rect>
+              <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- board -->
+      <div class="board-area">
+        <div class="board-wrap">
+          <div class="board" id="board" role="grid" aria-label="Sudoku board, 9 rows by 9 columns"></div>
+
+          <!-- overlays -->
+          <div class="overlay" id="overlay-loading" hidden>
+            <div class="overlay-card">
+              <div class="spinner" aria-hidden="true"></div>
+              <p class="overlay-text">Generating puzzle&hellip;</p>
+            </div>
+          </div>
+
+          <div class="overlay" id="overlay-pause" hidden>
+            <div class="overlay-card">
+              <h2 class="overlay-title">Game paused</h2>
+              <p class="overlay-sub">Take your time. The clock is stopped.</p>
+              <button class="btn btn-primary" type="button" id="btn-resume">Resume</button>
+            </div>
+          </div>
+
+          <div class="overlay" id="overlay-win" hidden role="dialog" aria-modal="true" aria-labelledby="win-title">
+            <div class="overlay-card win-card">
+              <div class="win-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 6L9 17l-5-5"></path>
+                </svg>
+              </div>
+              <h2 class="overlay-title" id="win-title">Level 1 solved!</h2>
+              <dl class="win-meta">
+                <div><dt>Difficulty</dt><dd id="win-difficulty">Easy</dd></div>
+                <div><dt>Time</dt><dd id="win-time">00:00</dd></div>
+                <div><dt>Mistakes</dt><dd id="win-mistakes">0</dd></div>
+              </dl>
+              <div class="overlay-actions">
+                <button class="btn btn-primary" type="button" id="btn-win-new">New game</button>
+                <button class="btn btn-ghost" type="button" id="btn-win-close">Close</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="overlay" id="overlay-over" hidden role="dialog" aria-modal="true" aria-labelledby="over-title">
+            <div class="overlay-card">
+              <h2 class="overlay-title" id="over-title">Game over</h2>
+              <p class="overlay-sub">You made 3 mistakes. Try again &mdash; every puzzle has exactly one solution.</p>
+              <div class="overlay-actions">
+                <button class="btn btn-primary" type="button" id="btn-retry">Try again</button>
+                <button class="btn btn-ghost" type="button" id="btn-over-new">New game</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- controls -->
+      <div class="controls">
+        <div class="tool-row">
+          <button class="tool-btn" type="button" id="btn-undo">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10h11a5 5 0 0 1 0 10h-3"></path><path d="M7 6l-4 4 4 4"></path>
+            </svg>
+            <span>Undo</span>
+          </button>
+          <button class="tool-btn" type="button" id="btn-erase">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 4l6 6-8 8H6l-2-2z"></path><path d="M9 9l6 6"></path>
+            </svg>
+            <span>Erase</span>
+          </button>
+          <button class="tool-btn" type="button" id="btn-notes" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 20l4-1 10-10a2.1 2.1 0 0 0-3-3L5 16z"></path>
+            </svg>
+            <span>Notes</span>
+          </button>
+          <button class="tool-btn" type="button" id="btn-hint">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18h6M10 21h4"></path><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"></path>
+            </svg>
+            <span>Hint</span>
+          </button>
+        </div>
+
+        <div class="numpad" id="numpad" role="group" aria-label="Number pad"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ DAILY SUDOKU VIEW ============ -->
+  <section class="daily-view" id="daily" data-view="daily" hidden aria-label="Daily Sudoku">
+    <div class="daily-shell">
+
+      <div class="daily-hero">
+
+        <!-- left: trophy + streak -->
+        <div class="trophy-card">
+          <div class="trophy-art" aria-hidden="true">
+            <svg viewBox="0 0 120 120" width="148" height="148" focusable="false">
+              <defs>
+                <linearGradient id="trophyCup" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ffd766"></stop>
+                  <stop offset="1" stop-color="#eda318"></stop>
+                </linearGradient>
+                <linearGradient id="trophyShine" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#fff8e2" stop-opacity=".95"></stop>
+                  <stop offset="1" stop-color="#fff8e2" stop-opacity="0"></stop>
+                </linearGradient>
+              </defs>
+              <circle cx="60" cy="58" r="45" fill="#fff5e0"></circle>
+              <path d="M34 32h-7a10 10 0 0 0 0 20h7" fill="none" stroke="#dd9a1c" stroke-width="6" stroke-linecap="round"></path>
+              <path d="M86 32h7a10 10 0 0 1 0 20h-7" fill="none" stroke="#dd9a1c" stroke-width="6" stroke-linecap="round"></path>
+              <path d="M33 24h54v20a27 27 0 0 1-54 0z" fill="url(#trophyCup)"></path>
+              <path d="M33 24h54v10a27 27 0 0 1-54 0z" fill="url(#trophyShine)"></path>
+              <rect x="53" y="70" width="14" height="12" fill="#d1900f"></rect>
+              <rect x="43" y="82" width="34" height="8" rx="4" fill="#e2a233"></rect>
+              <rect x="36" y="90" width="48" height="11" rx="5.5" fill="#c4810d"></rect>
+              <path d="M60 38l4.6 9.3 10.3 1.5-7.4 7.2 1.7 10.2-9.2-4.8-9.2 4.8 1.7-10.2-7.4-7.2 10.3-1.5z" fill="#fff" opacity=".92"></path>
+            </svg>
+          </div>
+
+          <h1 class="trophy-title">Daily Sudoku</h1>
+          <p class="trophy-sub">One new puzzle every day. Solve it before midnight to keep your streak alive.</p>
+
+          <dl class="streak-row">
+            <div class="streak-item">
+              <b id="streak-current">0</b>
+              <span id="streak-current-label">day streak</span>
+            </div>
+            <div class="streak-item">
+              <b id="streak-best">0</b>
+              <span>best streak</span>
+            </div>
+            <div class="streak-item">
+              <b id="streak-total">0</b>
+              <span>dailies solved</span>
+            </div>
+          </dl>
+
+          <div class="daily-actions">
+            <label class="sr-only" for="daily-difficulty">Daily difficulty</label>
+            <select class="difficulty-select" id="daily-difficulty">
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard" selected>Hard</option>
+              <option value="expert">Expert</option>
+              <option value="master">Master</option>
+              <option value="extreme">Extreme</option>
+            </select>
+            <button class="btn btn-primary" type="button" id="btn-play-daily">Play today&rsquo;s puzzle</button>
+          </div>
+
+          <p class="daily-status" id="daily-status">Today&rsquo;s puzzle is waiting for you.</p>
+        </div>
+
+        <!-- right: calendar -->
+        <div class="calendar-card">
+          <div class="cal-head">
+            <button class="icon-btn" type="button" id="cal-prev" aria-label="Previous month">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+            </button>
+            <h2 class="cal-month" id="cal-month">&nbsp;</h2>
+            <button class="icon-btn" type="button" id="cal-next" aria-label="Next month">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
+            </button>
+          </div>
+
+          <div class="cal-weekdays" aria-hidden="true">
+            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+          </div>
+
+          <div class="cal-grid" id="cal-grid" role="grid" aria-label="Daily Sudoku calendar"></div>
+
+          <ul class="cal-legend">
+            <li><span class="swatch sw-solved" aria-hidden="true"></span>Solved</li>
+            <li><span class="swatch sw-missed" aria-hidden="true"></span>Missed</li>
+            <li><span class="swatch sw-today" aria-hidden="true"></span>Today</li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- below: the write-up -->
+      <article class="content daily-article">
+        <h2 class="daily-title">What is Daily Sudoku?</h2>
+        <p class="lead">
+          Daily Sudoku gives you one hand-picked puzzle per day instead of an endless random stream. The puzzle is
+          generated from the date itself, so everybody who opens the page on the same day gets exactly the same grid
+          &mdash; and exactly one correct solution. That makes it something you can talk about: compare times with a
+          friend, or try to beat your own result from last week.
+        </p>
+
+        <section class="block">
+          <h2>How the daily streak works</h2>
+          <p>
+            Every day at midnight a new puzzle takes the place of the old one. Solve it and the day is marked on your
+            calendar; your streak grows by one. Skip a day and the counter goes back to zero, while your best streak
+            stays on the board as the score to beat. Three mistakes still ends the run, so a daily puzzle is a small
+            commitment: ten focused minutes, once a day.
+          </p>
+          <ul class="rules">
+            <li>One puzzle per day, the same grid for every player on that date</li>
+            <li>Solve it before midnight to extend your streak</li>
+            <li>Miss a day and the streak resets &mdash; your best streak is kept</li>
+            <li>Pick the difficulty that fits your morning: Easy through Extreme</li>
+          </ul>
+        </section>
+
+        <section class="block">
+          <h2>Why play Sudoku every day?</h2>
+          <p>
+            Sudoku is a logic puzzle, not a maths test: no calculation, just elimination and patience. Played often it
+            trains exactly the habits that are hard to keep &mdash; sustained attention, checking your assumptions, and
+            walking away from a dead end instead of forcing it. Most players notice the change in a couple of weeks,
+            usually as a shorter solve time on the same difficulty rather than a sudden leap in skill.
+          </p>
+        </section>
+
+        <section class="block">
+          <h2>Daily Sudoku tips</h2>
+          <ul class="tips">
+            <li>
+              <b>Tip 1:</b> Play at the same time each day. A fixed slot turns the puzzle into a habit, and your
+              calendar will show it.
+            </li>
+            <li>
+              <b>Tip 2:</b> Turn on notes before you start. Marking candidates early costs a minute and saves a
+              mistake &mdash; and you only get three.
+            </li>
+            <li>
+              <b>Tip 3:</b> If the grid stops moving, stop playing. Come back in an hour; a fresh look finds the
+              pattern that tunnel vision hid.
+            </li>
+          </ul>
+          <p class="closing">Your calendar fills up one square at a time. Start with today.</p>
+        </section>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ============ CONTENT ============ -->
+  <article class="content" data-view="play">
+
+    <h1 class="page-title">Play Free Sudoku Now!</h1>
+
+    <p class="lead">
+      Sudoku is one of the most popular puzzle games of all time. The goal of Sudoku is to fill a 9&times;9 grid with
+      numbers so that each row, column and 3&times;3 section contain all of the digits between 1 and 9. As a logic
+      puzzle, Sudoku is also an excellent brain game. If you play Sudoku daily, you will soon start to see improvements
+      in your concentration and overall brain power. Start a game now. Within no time Sudoku free puzzles will be your
+      favorite online game.
+    </p>
+
+    <section class="block" id="about">
+      <h2>About Sudoku</h2>
+      <p>
+        The popular Japanese puzzle game Sudoku is based on the logical placement of numbers. An online game of logic,
+        Sudoku doesn&rsquo;t require any calculation nor special math skills; all that is needed are brains and
+        concentration.
+      </p>
+    </section>
+
+    <section class="block" id="how-to-play">
+      <h2>How to play Sudoku</h2>
+      <p>
+        The goal of Sudoku is to fill in a 9&times;9 grid with digits so that each column, row, and 3&times;3 section
+        contain the numbers between 1 to 9. At the beginning of the game, the 9&times;9 grid will have some of the
+        squares filled in. Your job is to use logic to fill in the missing digits and complete the grid. Don&rsquo;t
+        forget, a move is incorrect if:
+      </p>
+      <ul class="rules">
+        <li>Any row contains more than one of the same number from 1 to 9</li>
+        <li>Any column contains more than one of the same number from 1 to 9</li>
+        <li>Any 3&times;3 grid contains more than one of the same number from 1 to 9</li>
+      </ul>
+    </section>
+
+    <section class="block" id="tips">
+      <h2>Sudoku Tips</h2>
+      <p>
+        Sudoku is a fun puzzle game once you get the hang of it. At the same time, learning to play Sudoku can be a bit
+        intimidating for beginners. So, if you are a complete beginner, here are a few Sudoku tips that you can use to
+        improve your Sudoku skills.
+      </p>
+      <ul class="tips">
+        <li>
+          <b>Tip 1:</b> Look for rows, columns of 3&times;3 sections that contain 5 or more numbers. Work through the
+          remaining empty cells, trying the numbers that have not been used. In many cases, you will find numbers that
+          can only be placed in one position considering the other numbers that are already in its row, column, and
+          3&times;3 grid.
+        </li>
+        <li>
+          <b>Tip 2:</b> Break the grid up visually into 3 columns and 3 rows. Each large column will have 3, 3&times;3
+          grids and each row will have 3, 3&times;3 grids. Now, look for columns or grids that have 2 of the same
+          number. Logically, there must be a 3rd copy of the same number in the only remaining 9-cell section. Look at
+          each of the remaining 9 positions and see if you can find the location of the missing number.
+        </li>
+      </ul>
+      <p class="closing">
+        Now that you know a little more about Sudoku, play and enjoy this free online game.
+      </p>
+    </section>
+
+  </article>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <nav class="footer-nav" aria-label="Footer navigation">
+      <a href="#about">About Sudoku</a>
+      <a href="#how-to-play">How to play</a>
+      <a href="#tips">Sudoku Tips</a>
+      <a href="#daily">Daily Sudoku</a>
+      <a href="#" id="link-cookie">Cookie Preferences</a>
+    </nav>
+    <p class="copyright">&copy; 2026 Sudoku.com replica. Original game by Easybrain. Built for demo purposes.</p>
+  </div>
+</footer>
+
+<!-- ============ DIFFICULTY MODAL ============ -->
+<div class="overlay overlay-page" id="modal-difficulty" hidden role="dialog" aria-modal="true" aria-labelledby="diff-title">
+  <div class="overlay-card modal-card">
+    <button class="modal-close" type="button" id="btn-difficulty-close" aria-label="Close">&times;</button>
+    <h2 class="overlay-title" id="diff-title">Choose difficulty</h2>
+    <p class="overlay-sub">Every level has exactly one solution. Start anywhere &mdash; you can change difficulty at any time.</p>
+    <div class="difficulty-grid" id="difficulty-grid">
+      <button class="diff-card" type="button" data-diff="easy">
+        <span class="diff-head">
+          <span class="diff-name">Easy</span>
+          <span class="diff-level">Level 1</span>
+        </span>
+        <span class="diff-desc">Lots of given numbers. A relaxed warm-up.</span>
+      </button>
+      <button class="diff-card" type="button" data-diff="medium">
+        <span class="diff-head">
+          <span class="diff-name">Medium</span>
+          <span class="diff-level">Level 1</span>
+        </span>
+        <span class="diff-desc">Fewer clues. Basic scanning.</span>
+      </button>
+      <button class="diff-card" type="button" data-diff="hard">
+        <span class="diff-head">
+          <span class="diff-name">Hard</span>
+          <span class="diff-level">Level 1</span>
+        </span>
+        <span class="diff-desc">Hidden singles and box-line logic.</span>
+      </button>
+      <button class="diff-card" type="button" data-diff="expert">
+        <span class="diff-head">
+          <span class="diff-name">Expert</span>
+          <span class="diff-level">Level 1</span>
+        </span>
+        <span class="diff-desc">Sparse grid, still pure logic.</span>
+      </button>
+      <button class="diff-card" type="button" data-diff="master">
+        <span class="diff-head">
+          <span class="diff-name">Master</span>
+          <span class="diff-level">Level 1</span>
+        </span>
+        <span class="diff-desc">Needs XY-Wing. Notes essential.</span>
+      </button>
+      <button class="diff-card" type="button" data-diff="extreme">
+        <span class="diff-head">
+          <span class="diff-name">Extreme</span>
+          <span class="diff-level">Level 1</span>
+        </span>
+        <span class="diff-desc">Needs XYZ-Wing. The hardest we make.</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="js/sudoku-engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
