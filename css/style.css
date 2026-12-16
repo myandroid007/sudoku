@@ -1,5 +1,5 @@
 /* ==========================================================================
-   sudoku.com replica — stylesheet
+   sudoku.wang replica — stylesheet
    Sections: tokens / reset / header / game toolbar / board / controls
              overlays / content / footer / difficulty modal / responsive
    ========================================================================== */
@@ -545,6 +545,26 @@ ul { padding-left: 1.25rem; }
 @media (max-width: 420px) {
   .difficulty-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------- legal pages (terms / privacy) ---------- */
+.content.legal { margin-bottom: 2.5rem; }
+.content.legal .block { margin-top: 1.75rem; }
+.content.legal .block h2 {
+  padding-bottom: .35rem;
+  border-bottom: 1px solid var(--grid-thin);
+  margin-bottom: .75rem;
+}
+.content.legal ul.rules { margin: .5rem 0 1rem; }
+.content.legal ul.rules li { margin-bottom: .5rem; color: #3a4354; }
+.content.legal code {
+  background: var(--bg);
+  border: 1px solid var(--grid-thin);
+  border-radius: 5px;
+  padding: .05rem .35rem;
+  font-size: .9em;
+  color: var(--brand-strong);
+}
+.content.legal .lead { color: var(--ink-faint); font-size: .9rem; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }

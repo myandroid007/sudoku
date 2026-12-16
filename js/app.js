@@ -1,5 +1,5 @@
 /**
- * app.js — UI layer for the sudoku.com replica.
+ * app.js — UI layer for the sudoku.wang replica.
  * Handles board rendering, input (mouse + keyboard), notes, undo, hint,
  * timer, mistakes, overlays and localStorage persistence.
  *
